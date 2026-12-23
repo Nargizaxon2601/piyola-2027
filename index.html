@@ -59,7 +59,15 @@
   </section>
 
   <section class="scr flat" data-n="tasks"><div class="orn"></div>
-    <h2>Kunlik piyola</h2>
+    <h2>Vazifalar</h2>
+    <div class="todo"><h3>Mening ishlarim</h3>
+      <form id="tf" autocomplete="off"><input id="tt" maxlength="120" placeholder="Nima qilish kerak?" aria-label="Yangi ish">
+        <label for="tv">Eslatma vaqti (ixtiyoriy)</label><input id="tv" type="datetime-local">
+        <div class="chips" id="chips"><button type="button" data-q="soat">1 soatdan keyin</button><button type="button" data-q="kech">Bugun 20:00</button><button type="button" data-q="erta">Ertaga 9:00</button></div>
+        <button class="gold">Qo‘shish</button></form>
+      <div class="seg" id="tseg"><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button></div>
+      <ul id="tl"></ul></div>
+    <h3 class="sub">Kunlik piyola</h3>
     <div class="card day"><h3>Bugungi bashorat</h3><p id="kun"></p><button class="gold" id="kunb" type="button">Bugungi choyni ochish</button></div>
     <div class="card"><h3>Bugungi vazifa</h3><p id="task"></p></div>
     <p class="streak">Ketma-ket kunlar: <b id="streak">0</b></p><div class="week" id="week"></div>
@@ -87,6 +95,7 @@
   <button class="back" id="back" type="button" aria-label="Orqaga"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <nav id="nav"></nav>
   <div class="modal" id="modal" hidden><div><img id="card" alt="Bashorat kartochkasi"><p>Rasmni saqlash uchun uni bosib turing.</p><a class="gold" id="dl" download="piyola-2027.jpg">Yuklab olish</a><button class="link" id="mx" type="button">Yopish</button></div></div>
+  <div class="rem" id="rem" role="alertdialog" aria-labelledby="remt" hidden><b>Eslatma</b><p id="remt"></p><div class="two"><button type="button" class="gold" id="remok">Bajardim</button><button type="button" class="plain" id="remk">10 daqiqadan keyin</button></div><button type="button" class="link" id="remx">Yopish</button></div>
   <div class="toast" id="toast" role="status"></div>
 </div>
 <noscript>O‘yin ishlashi uchun JavaScript kerak.</noscript>

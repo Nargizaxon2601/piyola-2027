@@ -9,7 +9,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 let tg = null, S = null, screen = 'home', cur = null, run = 0, chaq = null;
 
 // ---- saqlash ----
-const KEY = 'piyola2027', blank = { name: '', got: {}, done: {}, log: [], days: [], best: {}, jim: false, kun: '', ulash: '', qabul: {} };
+const KEY = 'piyola2027', blank = { name: '', got: {}, done: {}, log: [], days: [], best: {}, jim: false, kun: '', ulash: '', qabul: {}, ish: [], ishT: 0 };
 let st = { ...blank };
 try { st = { ...blank, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { }
 function save() {
@@ -142,7 +142,43 @@ const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).p
 function streak() { const d = new Date(); let n = 0; if (!st.days.includes(day(d))) d.setDate(d.getDate() - 1); while (st.days.includes(day(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
 function drawKun() { const ok = st.kun === day(); $('kun').textContent = ok ? kunlik(st.name, day()) : ''; $('kunb').hidden = ok; }
 $('kunb').onclick = () => { st.kun = day(); add('', 3); save(); drawKun(); buzz('heavy'); play.reveal(); toast(st.name ? '+3 ball. Ertaga yangisi chiqadi!' : 'Ertaga yangisi chiqadi!'); };
-function drawTasks() { drawKun();
+// ---- mening ishlarim ----
+const ISH = 'piyola_ish', H = 36e5, pad = n => String(n).padStart(2, '0'), hm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+let bajar = false, eslat = null;
+function saveIsh() {
+  st.ishT = Date.now(); const done = st.ish.filter(x => x.d).sort((a, b) => b.d - a.d).slice(0, 50); st.ish = [...st.ish.filter(x => !x.d), ...done]; save(); drawIsh();
+  try { if (tg?.isVersionAtLeast?.('6.9')) { let v = JSON.stringify({ t: st.ishT, a: st.ish }); if (v.length > 4000) v = JSON.stringify({ t: st.ishT, a: st.ish.filter(x => !x.d) }); if (v.length <= 4096) tg.CloudStorage.setItem(ISH, v); } } catch { }
+}
+function qachon(v) { const d = new Date(v), t = new Date(), e = new Date(); e.setDate(e.getDate() + 1); return (day(d) === day(t) ? 'Bugun' : day(d) === day(e) ? 'Ertaga' : `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`) + ' ' + hm(d); }
+function drawIsh() {
+  const now = Date.now(), qol = st.ish.filter(x => !x.d).sort((a, b) => (a.v || Infinity) - (b.v || Infinity) || a.i - b.i), bor = st.ish.filter(x => x.d).sort((a, b) => b.d - a.d), [p, q] = $('tseg').children;
+  p.textContent = `Qilinmagan (${qol.length})`; q.textContent = `Qilingan (${bor.length})`; p.setAttribute('aria-pressed', !bajar); q.setAttribute('aria-pressed', bajar);
+  $('tl').innerHTML = (bajar ? bor : qol).map(x => `<li data-i="${x.i}" class="${x.d ? 'ok' : x.v && x.v < now ? 'late' : ''}"><button type="button" class="ck" role="checkbox" aria-checked="${!!x.d}" aria-label="Bajarildi: ${esc(x.t)}"><i>${x.d ? '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"><path d="M5 13l5 5L19 7"/></svg>' : ''}</i></button><div><p>${esc(x.t)}</p>${x.d ? `<small>Bajarildi: ${qachon(x.d)}</small>` : x.v ? `<small>${x.v < now ? 'Vaqti o‘tdi: ' : 'Eslatma: '}${qachon(x.v)}</small>` : ''}</div><button type="button" class="del" aria-label="O‘chirish: ${esc(x.t)}"><svg viewBox="0 0 24 24" fill="none" stroke="#7a2430" stroke-width="2.200" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${!x.d && x.v > now ? '<button type="button" class="cal">Google Taqvimga qo‘shish</button>' : ''}</li>`).join('') || `<li class="empty">${bajar ? 'Hali bajarilgan ish yo‘q.' : 'Ro‘yxat bo‘sh. Birinchi ishingizni yozing.'}</li>`;
+  const b = $('nav').querySelector('[data-go=tasks]'); b.querySelector('em')?.remove(); if (qol.length) b.insertAdjacentHTML('beforeend', `<em>${qol.length > 99 ? '99+' : qol.length}</em>`);
+}
+$('tseg').onclick = e => { const b = e.target.closest('button'); if (b) { bajar = b === $('tseg').children[1]; drawIsh(); } };
+$('chips').onclick = e => { const q = e.target.dataset.q; if (!q) return; let d = new Date(); if (q === 'soat') d = new Date(Date.now() + H); if (q === 'kech') { d.setHours(20, 0, 0, 0); if (d < Date.now()) return toast('Soat 20:00 o‘tib ketdi. Boshqa vaqt tanlang.'); } if (q === 'erta') { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } $('tv').value = day(d) + 'T' + hm(d); };
+$('tf').onsubmit = e => {
+  e.preventDefault(); const t = $('tt').value.trim(), v = $('tv').value ? new Date($('tv').value).getTime() : 0;
+  if (!t) { toast('Avval ishni yozing.'); $('tt').focus(); return; } if (v && v <= Date.now()) return toast('Eslatma vaqti o‘tib ketgan. Keyingi vaqtni tanlang.');
+  st.ish.push({ i: Math.max(Date.now(), ...st.ish.map(x => x.i + 1)), t, v, d: 0, e: 0 }); $('tt').value = $('tv').value = ''; $('tt').blur(); bajar = false; saveIsh(); play.tap(); toast(v ? 'Qo‘shildi. Eslatma: ' + qachon(v) : 'Ish qo‘shildi.');
+};
+$('tl').onclick = e => {
+  const li = e.target.closest('[data-i]'), b = e.target.closest('button'), x = li && st.ish.find(x => x.i === +li.dataset.i); if (!x || !b) return;
+  if (b.className === 'ck') { x.d = x.d ? 0 : Date.now(); buzz(); x.d ? play.pop(true) : play.tap(); saveIsh(); }
+  if (b.className === 'del') { st.ish = st.ish.filter(y => y !== x); saveIsh(); toast('O‘chirildi.'); }
+  if (b.className === 'cal') { const f = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, ''), u = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(x.t)}&dates=${f(x.v)}/${f(x.v + H / 2)}`; if (tg) return tg.openLink(u); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.click(); }
+};
+// Ilova ochiq paytda vaqti kelgan ishni eslatadi (yopiq bo'lsa, keyingi ochilganda)
+function tekshir() {
+  if (document.hidden || eslat || playing || ['pour', 'stir', 'symbol', 'guess'].includes(screen)) return; const x = st.ish.filter(x => !x.d && x.v && !x.e && x.v <= Date.now()).sort((a, b) => a.v - b.v)[0]; if (!x) return;
+  eslat = x.i; $('remt').textContent = x.t; $('rem').hidden = false; $('remok').focus({ preventScroll: true }); play.reveal(); buzz('heavy'); if (screen === 'tasks') drawIsh();
+}
+function yop(f) { const x = st.ish.find(x => x.i === eslat); eslat = null; $('rem').hidden = true; if (x) { f(x); saveIsh(); } }
+$('remok').onclick = () => yop(x => { x.d = Date.now(); }); $('remk').onclick = () => { yop(x => { x.v = Date.now() + 6e5; x.e = 0; }); toast('10 daqiqadan keyin eslataman.'); }; $('remx').onclick = () => yop(x => { x.e = 1; });
+setInterval(tekshir, 3000); document.addEventListener('visibilitychange', () => setTimeout(tekshir, 400));
+
+function drawTasks() { drawKun(); drawIsh();
   const n = streak(), ok = st.days.includes(day()), w = n ? (n - 1) % 7 + 1 : 0; $('task').textContent = VAZIFA[Math.floor(Date.parse(day()) / 864e5) % VAZIFA.length]; $('streak').textContent = n + ' kun';
   $('week').innerHTML = Array.from({ length: 7 }, (_, i) => `<i class="${i < w ? 'y' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="${i < w ? '#fff' : '#7f93c4'}" stroke-width="3" stroke-linecap="round">${i < w ? '<path d="M5 13l5 5L19 7"/>' : '<circle cx="12" cy="12" r="2"/>'}</svg></i>`).join('');
   $('done').disabled = ok; $('done').textContent = ok ? 'Bugun bajarildi!' : 'Vazifani bajardim'; $('bc').textContent = st.best.catch ? `Rekord: ${st.best.catch}` : '30 soniya'; $('bg').textContent = st.best.guess ? `Rekord: ${st.best.guess}` : '5 ta belgi';
@@ -209,11 +245,12 @@ async function telegram() {
   t(() => tg.ready()); t(() => tg.expand()); t(() => tg.disableVerticalSwipes()); t(() => tg.setHeaderColor('#0a1c44')); t(() => tg.setBackgroundColor('#06122e')); t(() => tg.BackButton.onClick(goBack));
   const fit = () => app.style.setProperty('--vh', tg.viewportStableHeight ? tg.viewportStableHeight + 'px' : '100dvh'); fit(); t(() => tg.onEvent('viewportChanged', fit));
   chaqiruv(tg.initDataUnsafe?.start_param);
+  t(() => { if (tg.isVersionAtLeast('6.9')) tg.CloudStorage.getItem(ISH, (er, v) => { if (er || !v) return; try { const c = JSON.parse(v); if (c.t > st.ishT && Array.isArray(c.a)) { st.ish = c.a; st.ishT = c.t; save(); drawIsh(); } } catch { } }); });
   const u = tg.initDataUnsafe?.user?.first_name; if (u && !$('ism').value) $('ism').value = u.slice(0, 22);
   t(() => { if (tg.isVersionAtLeast('6.9')) tg.CloudStorage.getItem(KEY, (er, v) => { if (er || !v) return; try { const c = JSON.parse(v); st.got = { ...c.got, ...st.got }; st.days = [...new Set([...c.days, ...st.days])].sort(); for (const k in c.best) st.best[k] = Math.max(c.best[k], st.best[k] || 0); save(); if (screen === 'belgi') drawGrid(); if (screen === 'tasks') drawTasks(); } catch { } }); });
 }
 chaqiruv(new URLSearchParams(location.search).get('d')); if (window.claude) $('dl').hidden = true;
-go('home'); telegram();
+go('home'); drawIsh(); telegram();
 try { const m = await import('./scene.js'); S = new m.Scene($('c')); if (THREED.includes(screen)) S.jump(screen); window.piyola = { S, go, st }; }
 catch (e) { console.error(e); S = null; }
 document.addEventListener('visibilitychange', () => { if (!S) return; document.hidden ? S.stop() : THREED.includes(screen) && S.start(); });

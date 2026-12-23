@@ -9,6 +9,7 @@ Rishton piyolasidagi choy barglari 2027-yil uchun **hazil bashorat** aytadigan 3
 - 3D piyola, choynak, choyni barmoq bilan aylantirish, barglardan yig'iladigan belgi
 - 12 ta belgi kolleksiyasi (nodir Oltin Toj bilan)
 - Do'stga chaqiruv havolasi, ovozlar, Yangi yil sanog'i va mushaklar, kunlik bashorat
+- Shaxsiy ishlar ro'yxati (qilingan / qilinmagan) va eslatma. Eslatma ilova ochiq paytda chiqadi, yopiq payt uchun Google Taqvim tugmasi bor
 - Do'stlik choyi, kunlik vazifa, "Barg tutish" va "Topag'on" o'yinlari
 - Shu telefondagi natijalar reytingi, bashorat kartochkasini rasm qilib olish
 
