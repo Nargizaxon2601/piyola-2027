@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Piyola 2027</title>
+<meta name="claude:search" content="Choy barglaridan 2027-yil uchun hazil bashorat aytadigan 3D o'yin. Ism yoziladi, Rishton naqshli piyoladagi choy barmoq bilan aylantiriladi, barglar belgi hosil qiladi. Ichida belgilar kolleksiyasi, do'stlik choyi, kunlik vazifa, barg tutish va topag'on o'yinlari bor. Fortune tea game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="description" content="Rishton piyolasidagi choy barglari 2027-yil uchun hazil bashorat aytadi. Sizga qaysi belgi chiqadi?">
+<meta name="theme-color" content="#0a1c44">
+<meta property="og:title" content="Piyola 2027">
+<meta property="og:description" content="Choyni aylantiring, barglar 2027-yil belgingizni ko‘rsatadi!">
+<meta property="og:image" content="https://nargizaxon2601.github.io/piyola-2027/assets/og.jpg">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="app" id="app" data-s="home">
+  <canvas id="c" aria-hidden="true"></canvas>
+
+  <section class="scr home" data-n="home">
+    <div class="arch" id="arch"></div>
+    <header><h1>Piyola 2027</h1><p>Taqdiringizni choy barglaridan biling!</p></header>
+    <form id="f" autocomplete="off">
+      <label for="ism">Ismingizni kiriting:</label>
+      <input id="ism" maxlength="22" placeholder="Masalan, Azizbek" enterkeyhint="go">
+      <p class="err" id="err" role="alert"></p>
+      <button class="gold">Choy quyish</button>
+      <small>Bu shunchaki hazil o‘yin</small>
+    </form>
+  </section>
+
+  <section class="scr top" data-n="pour"><h2>Choy quyilyapti…</h2></section>
+
+  <section class="scr top" data-n="stir">
+    <h2>Choyni aylantiring!</h2>
+    <p>Piyoladagi choyni barmog‘ingiz bilan aylantiring, barglar sizga belgi ko‘rsatadi…</p>
+    <svg class="hint" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#ffd45e" stroke-width="5" stroke-linecap="round"><path d="M42 68A66 66 0 0 1 150 57"/><path d="M158 132A66 66 0 0 1 50 143"/><path d="M137 57h15v-15M63 143H48v15"/></g></svg>
+    <div class="foot"><div class="bar"><i id="bar"></i></div><button class="link" id="auto" type="button">O‘zi aylansin</button></div>
+  </section>
+
+  <section class="scr top" data-n="symbol">
+    <h2>Sizning belgingiz:</h2>
+    <div class="foot"><div class="plaque" id="plaque"></div><button class="gold" id="read" type="button">Bashoratni o‘qish</button></div>
+  </section>
+
+  <section class="scr res" data-n="result"><div class="orn"></div><article class="paper" id="paper"></article></section>
+
+  <section class="scr flat" data-n="belgi"><div class="orn"></div>
+    <h2><b id="cnt">0</b> / 12 belgi topildi</h2><div class="grid" id="grid"></div>
+    <p class="note" id="gnote">Yangi belgi ochish uchun do‘stlaringiz ismini ham sinab ko‘ring.</p></section>
+
+  <section class="scr top" data-n="friends">
+    <h2>Do‘stlik choyi</h2>
+    <form id="ff" autocomplete="off"><input id="d1" maxlength="22" placeholder="Birinchi ism" aria-label="Birinchi ism"><input id="d2" maxlength="22" placeholder="Ikkinchi ism" aria-label="Ikkinchi ism"></form>
+    <div class="foot"><div class="match" id="match"><p>Ikki ismni yozing, choy do‘stligingizni o‘lchaydi.</p></div><button class="gold" form="ff">Moslikni ko‘rish</button></div>
+  </section>
+
+  <section class="scr flat" data-n="tasks"><div class="orn"></div>
+    <h2>Kunlik piyola</h2>
+    <div class="card"><h3>Bugungi vazifa</h3><p id="task"></p></div>
+    <p class="streak">Ketma-ket kunlar: <b id="streak">0</b></p><div class="week" id="week"></div>
+    <button class="gold" id="done" type="button">Vazifani bajardim</button>
+    <h3 class="sub">Mini-o‘yinlar</h3>
+    <div class="games"><button type="button" data-go="catch"><img src="assets/barg.webp" alt=""><b>Barg tutish</b><span id="bc"></span></button><button type="button" data-go="guess"><img src="assets/qayiq.webp" alt=""><b>Topag‘on</b><span id="bg"></span></button></div>
+  </section>
+
+  <section class="scr top" data-n="catch">
+    <h2>Barg tutish</h2><p>30 soniya ichida ko‘proq barg tuting. Oltin barg 3 ball!</p>
+    <div class="timer" id="ct">30s</div>
+    <div class="foot"><div class="plaque" id="cs">Ball: 0</div><button class="gold" id="cgo" type="button">Boshlash</button></div>
+  </section>
+
+  <section class="scr top" data-n="guess">
+    <h2>Topag‘on</h2><p id="gi">Barglar sekin yig‘iladi. Belgini tezroq toping!</p>
+    <div class="foot"><div class="opts" id="opts"></div><div class="plaque" id="gs">Ball: 0</div><button class="gold" id="ggo" type="button">Boshlash</button></div>
+  </section>
+
+  <section class="scr flat" data-n="rank"><div class="orn"></div>
+    <h2>Reyting</h2><div class="seg" id="seg"><button type="button" aria-pressed="true">Bu oy</button><button type="button" aria-pressed="false">Umumiy</button></div>
+    <ol id="rank"></ol><p class="note">Hozircha shu telefondagi o‘yinchilar natijasi.</p>
+    <a class="chan" id="chan" target="_blank" rel="noopener">Kanalga obuna bo‘lish</a></section>
+
+  <button class="back" id="back" type="button" aria-label="Orqaga"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <nav id="nav"></nav>
+  <div class="modal" id="modal" hidden><div><img id="card" alt="Bashorat kartochkasi"><p>Rasmni saqlash uchun uni bosib turing.</p><a class="gold" id="dl" download="piyola-2027.jpg">Yuklab olish</a><button class="link" id="mx" type="button">Yopish</button></div></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<noscript>O‘yin ishlashi uchun JavaScript kerak.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
