@@ -201,6 +201,11 @@ export class Scene {
     this.burst = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(b * 3).fill(-9), 3)), new THREE.PointsMaterial({ map: spark, size: .16, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); this.burst.frustumCulled = false; this.s.add(this.burst);
     this.halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex(512, 512, g => { g.translate(256, 256); const r = g.createRadialGradient(0, 0, 0, 0, 0, 256); r.addColorStop(0, 'rgba(255,205,100,.9)'); r.addColorStop(.35, 'rgba(255,170,60,.35)'); r.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = r; g.fillRect(-256, -256, 512, 512); g.fillStyle = r; for (let i = 0; i < 36; i++) { g.rotate(Math.PI / 18); g.beginPath(); g.moveTo(0, -4); g.lineTo(rnd(256, 170), 0); g.lineTo(0, 4); g.fill(); } }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); this.halo.scale.setScalar(6.4); this.halo.position.set(0, .03, 0); this.halo.rotation.x = -Math.PI / 2; this.halo.renderOrder = 2; this.s.add(this.halo);
   }
+  // Mushak: har otishda 90 ta rangli uchqun
+  fire(x = rnd(1.1, -1.1), y = rnd(2.5, 1.7)) {
+    if (!this.fw) { const n = 540; this.fp = Array.from({ length: n }, () => ({ v: new THREE.Vector3(), p: new THREE.Vector3(0, -9, 0), l: 0, c: new THREE.Color() })); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3).fill(-9), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); this.fw = new THREE.Points(g, new THREE.PointsMaterial({ map: this.spark, size: .34, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); this.fw.frustumCulled = false; this.s.add(this.fw); this.fi = 0; }
+    const hue = Math.random(), z = -2.6; for (let i = 0; i < 90; i++) { const o = this.fp[this.fi = (this.fi + 1) % this.fp.length], a = rnd(6.283), u = rnd(1, -1), q = Math.sqrt(1 - u * u), s = rnd(1.75, 1.35); o.p.set(x, y, z); o.v.set(Math.cos(a) * q * s, u * s, Math.sin(a) * q * s); o.l = rnd(1, .75); o.c.setHSL((hue + rnd(.07)) % 1, .95, .66); }
+  }
   // ---- boshqaruv ----
   tween(dur, fn, delay = 0) { return new Promise(done => this.tweens.push({ t: -delay, dur, fn, done })); }
   view(name) { this.name = name; this.to = VIEWS[name]; this.start(); }
@@ -282,6 +287,7 @@ export class Scene {
     const sv = v.cloth * (1 - two); for (const p of this.steam) { const u = p.userData; u.p = (u.p + dt * .16) % 1; p.position.set(u.x * (.5 + u.p) + Math.sin(T + u.p * 6) * .09, .95 + u.p * 1.5, u.z); p.scale.setScalar(.25 + u.p * .75); p.material.opacity = Math.sin(u.p * Math.PI) * .42 * sv; }
     this.dust.rotation.y = T * .03; this.dust.position.y = Math.sin(T * .4) * .15;
     const bp = this.burst.geometry.attributes.position; let live = 0; this.bp.forEach((o, i) => { if (o.l > 0) { live++; o.l -= dt * .7; o.v.y -= dt * 1.3; o.p.addScaledVector(o.v, dt); if (o.l <= 0) o.p.y = -9; bp.setXYZ(i, o.p.x, o.p.y, o.p.z); } }); this.burst.visible = live > 0; bp.needsUpdate = true;
+    if (this.fw) { const p = this.fw.geometry.attributes.position, k2 = this.fw.geometry.attributes.color, dr = Math.exp(-dt * 1.3); let on = 0; this.fp.forEach((o, i) => { if (o.l > 0) { on++; o.l -= dt * .55; o.v.multiplyScalar(dr); o.v.y -= dt * .45; o.p.addScaledVector(o.v, dt); if (o.l <= 0) o.p.y = -9; const f = Math.max(0, o.l) ** .45; k2.setXYZ(i, o.c.r * f, o.c.g * f, o.c.b * f); p.setXYZ(i, o.p.x, o.p.y, o.p.z); } }); this.fw.visible = on > 0; p.needsUpdate = k2.needsUpdate = true; }
     this.r.render(this.s, c);
   }
 }

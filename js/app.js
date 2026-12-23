@@ -1,14 +1,15 @@
 import { CONFIG } from './config.js';
 import { SYMBOLS, byId } from './symbols.js';
-import { fol, moslik, norm, hash, VAZIFA } from './content.js';
+import { play, mute, unlock } from './sound.js';
+import { kunlik, fol, moslik, norm, hash, VAZIFA } from './content.js';
 
 const $ = id => document.getElementById(id), app = $('app');
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const wait = ms => new Promise(r => setTimeout(r, ms));
-let tg = null, S = null, screen = 'home', cur = null, run = 0;
+let tg = null, S = null, screen = 'home', cur = null, run = 0, chaq = null;
 
 // ---- saqlash ----
-const KEY = 'piyola2027', blank = { name: '', got: {}, done: {}, log: [], days: [], best: {} };
+const KEY = 'piyola2027', blank = { name: '', got: {}, done: {}, log: [], days: [], best: {}, jim: false, kun: '', ulash: '', qabul: {} };
 let st = { ...blank };
 try { st = { ...blank, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { }
 function save() {
@@ -43,7 +44,7 @@ function go(k) {
   if (k === 'belgi') drawGrid(); if (k === 'tasks') drawTasks(); if (k === 'rank') drawRank();
   document.querySelector(`[data-n=${k}]`).scrollTop = 0;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { buzz(); go(b.dataset.go); if (b.dataset.go === 'catch') resetCatch(); if (b.dataset.go === 'guess') resetGuess(); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { buzz(); play.tap(); go(b.dataset.go); if (b.dataset.go === 'catch') resetCatch(); if (b.dataset.go === 'guess') resetGuess(); } });
 const goBack = () => { if (!$('modal').hidden) return void ($('modal').hidden = true); go(['catch', 'guess'].includes(screen) ? 'tasks' : 'home'); };
 $('back').onclick = goBack;
 
@@ -54,29 +55,30 @@ $('f').onsubmit = async e => {
   if (norm(n).length < 2) { $('err').textContent = 'Avval ismingizni yozing.'; $('ism').focus(); return; }
   $('err').textContent = ''; $('ism').blur(); st.name = n; save(); cur = fol(n);
   if (!S) { finish(); go('result'); return; }
-  go('pour'); const id = run; S.setSymbol(cur.sym.id); await S.pour(); if (id !== run) return;
+  go('pour'); const id = run; S.setSymbol(cur.sym.id); play.pour(); await S.pour(); if (id !== run) return;
   prog = 0; last = null; $('bar').style.width = 0; document.querySelector('.hint').classList.remove('off'); go('stir');
 };
 let prog = 0, last = null, auto = 0; const NEED = 19;
 function turn(d) {
-  if (screen !== 'stir' || prog >= NEED) return; prog += Math.abs(d); S.stir(d); $('bar').style.width = Math.min(100, prog / NEED * 100) + '%';
+  if (screen !== 'stir' || prog >= NEED) return; prog += Math.abs(d); S.stir(d); play.stir(Math.abs(d)); $('bar').style.width = Math.min(100, prog / NEED * 100) + '%';
   if (prog > 1.5) document.querySelector('.hint').classList.add('off'); if (prog >= NEED) reveal();
 }
 const ang = e => { const b = $('c').getBoundingClientRect(), [x, y] = S.center(); return Math.atan2(e.clientY - b.top - y, e.clientX - b.left - x); };
 $('c').addEventListener('pointerdown', e => {
   if (!S) return; if (screen === 'stir') { last = ang(e); try { $('c').setPointerCapture(e.pointerId); } catch { } }
-  if (screen === 'catch' && playing) { const b = $('c').getBoundingClientRect(), v = S.hit(e.clientX - b.left, e.clientY - b.top); if (v) { ball += v; $('cs').textContent = 'Ball: ' + ball; buzz(v > 1 ? 'heavy' : 'light'); } }
+  if (screen === 'catch' && playing) { const b = $('c').getBoundingClientRect(), v = S.hit(e.clientX - b.left, e.clientY - b.top); if (v) { ball += v; $('cs').textContent = 'Ball: ' + ball; buzz(v > 1 ? 'heavy' : 'light'); play.pop(v > 1); } }
 });
 $('c').addEventListener('pointermove', e => { if (last === null || screen !== 'stir') return; const a = ang(e); let d = a - last; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; last = a; turn(d); });
 for (const k of ['pointerup', 'pointercancel']) $('c').addEventListener(k, () => last = null);
 $('auto').onclick = () => { clearInterval(auto); auto = setInterval(() => { if (screen !== 'stir') return clearInterval(auto); turn(.22); }, 30); };
 async function reveal() {
   buzz('heavy'); const sec = document.querySelector('[data-n=symbol]'); sec.classList.remove('show'); $('plaque').textContent = cur.sym.nom; go('symbol'); const id = run;
-  await S.reveal(); if (id !== run) return; buzz('heavy'); sec.classList.add('show'); const yangi = finish(); if (yangi) toast(cur.sym.nodir ? 'Nodir belgi: Oltin Toj!' : 'Kolleksiyangizga yangi belgi qo‘shildi!');
+  await S.reveal(); if (id !== run) return; buzz('heavy'); play.reveal(cur.sym.nodir); sec.classList.add('show'); const yangi = finish(); if (yangi) toast(cur.sym.nodir ? 'Nodir belgi: Oltin Toj!' : 'Kolleksiyangizga yangi belgi qo‘shildi!');
 }
 function finish() {
   const k = norm(cur.name), id = cur.sym.id, yangi = !st.got[id];
   if (!st.done[k]) { st.done[k] = 1; st.got[id] = (st.got[id] || 0) + 1; add(cur.name, cur.sym.nodir ? 50 : 20); } else st.got[id] = st.got[id] || 1;
+  if (chaq && norm(chaq.n) !== k && !st.qabul[norm(chaq.n)]) { st.qabul[norm(chaq.n)] = 1; add(cur.name, 10); }
   save(); drawPaper(); return yangi;
 }
 $('read').onclick = () => go('result');
@@ -87,15 +89,21 @@ const IC = {
 };
 const ROWS = [['Pul', 'pul', '<img src="assets/hamyon.webp" alt="">'], ['O‘qish va ish', 'ish', '<img src="assets/kitob.webp" alt="">'], ['Do‘stlar', 'dost', IC.dost], ['Omadli oy', 'oy', IC.oy], ['Omadli buyum', 'buyum', IC.buyum]];
 function drawPaper() {
-  $('paper').innerHTML = `<h2><span>${esc(cur.name)} uchun</span>2027-yil bashorati</h2><img class="med" src="assets/${cur.sym.id}.webp" alt=""><div class="plaque">${cur.sym.nom}</div><p>${cur.text}</p><dl>${ROWS.map(([t, k, i]) => `<div>${i}<span><dt>${t}:</dt> <dd>${cur[k]}</dd></span></div>`).join('')}</dl><div class="btns"><button type="button" class="gold violet" id="send">Do‘stga yuborish</button><div class="two"><button type="button" class="plain" id="pic">Rasm qilib olish</button><button type="button" class="plain" id="again">Boshqa ism</button></div></div>`;
+  $('paper').innerHTML = `<h2><span>${esc(cur.name)} uchun</span>2027-yil bashorati</h2><img class="med" src="assets/${cur.sym.id}.webp" alt=""><div class="plaque">${cur.sym.nom}</div><p>${cur.text}</p>${vs()}<dl>${ROWS.map(([t, k, i]) => `<div>${i}<span><dt>${t}:</dt> <dd>${cur[k]}</dd></span></div>`).join('')}</dl><div class="btns"><button type="button" class="gold violet" id="send">Do‘stga yuborish</button><div class="two"><button type="button" class="plain" id="pic">Rasm qilib olish</button><button type="button" class="plain" id="again">Boshqa ism</button></div></div>`;
   $('send').onclick = send; $('pic').onclick = async () => { const u = URL.createObjectURL(await card()); $('card').src = u; $('dl').href = u; $('modal').hidden = false; };
   $('again').onclick = () => { $('ism').value = ''; go('home'); };
 }
 $('mx').onclick = () => $('modal').hidden = true;
 
 // ---- ulashish ----
-const appUrl = () => CONFIG.ilova || location.origin + location.pathname;
+// Havola ichida chaqirgan odamning ismi va belgisi boradi
+const kod = (n, id) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([n, id])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function ochKod(c) { try { const [n, id] = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)))); return typeof n === 'string' && n.trim() && Object.hasOwn(byId, id) ? { n: n.trim().slice(0, 22), s: byId[id] } : null; } catch { return null; } }
+function chaqiruv(c) { chaq = c && ochKod(c); if (!chaq) return; $('call').textContent = `${chaq.n}ga «${chaq.s.nom}» chiqdi. Sizga-chi? Sinab ko‘ring, +10 ball!`; $('call').hidden = false; }
+function vs() { if (!chaq || norm(chaq.n) === norm(cur.name)) return ''; const [p] = moslik(chaq.n, cur.name); return `<div class="vs">${esc(chaq.n)}: ${chaq.s.nom}<br>${esc(cur.name)}: ${cur.sym.nom}<br>Do‘stlik mosligingiz: ${p}%</div>`; }
+const appUrl = () => { const k = kod(cur.name, cur.sym.id); return CONFIG.ilova ? CONFIG.ilova.replace(/(\?startapp)?$/, '?startapp=' + k) : location.origin + location.pathname + '?d=' + k; };
 async function send() {
+  if (st.ulash !== day()) { st.ulash = day(); add(cur.name, 5); save(); toast('Ulashganingiz uchun +5 ball'); }
   const text = `Piyola 2027 menga «${cur.sym.nom}» belgisini chiqardi! Senga qaysi biri chiqadi?`, url = appUrl(), link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   if (tg) return tg.openTelegramLink(link);
   try { const f = new File([await card()], 'piyola-2027.jpg', { type: 'image/jpeg' }); if (navigator.canShare?.({ files: [f] })) return await navigator.share({ files: [f], text: text + ' ' + url }); if (navigator.share) return await navigator.share({ text, url }); } catch (e) { if (e.name === 'AbortError') return; }
@@ -127,12 +135,14 @@ function drawGrid() {
 $('grid').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; const s = byId[b.dataset.b]; toast(st.got[s.id] ? `${s.nom}: ${st.got[s.id]} marta chiqqan` : s.nodir ? 'Eng nodir belgi: 30 ismdan taxminan bittasiga chiqadi' : 'Bu belgi hali topilmagan. Boshqa ism sinang!'); };
 
 // ---- do'stlik ----
-$('ff').onsubmit = e => { e.preventDefault(); const a = $('d1').value.trim(), b = $('d2').value.trim(); if (!a || !b) { toast('Ikkala ismni ham yozing.'); return; } document.activeElement.blur(); const [p, t] = moslik(a, b); $('match').innerHTML = `<strong>Moslik: <em>${p}%</em></strong><p>${t}</p>`; buzz('heavy'); S?.boom(80); };
+$('ff').onsubmit = e => { e.preventDefault(); const a = $('d1').value.trim(), b = $('d2').value.trim(); if (!a || !b) { toast('Ikkala ismni ham yozing.'); return; } document.activeElement.blur(); const [p, t] = moslik(a, b); $('match').innerHTML = `<strong>Moslik: <em>${p}%</em></strong><p>${t}</p>`; buzz('heavy'); play.reveal(); S?.boom(80); };
 
 // ---- kunlik vazifa ----
 const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function streak() { const d = new Date(); let n = 0; if (!st.days.includes(day(d))) d.setDate(d.getDate() - 1); while (st.days.includes(day(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
-function drawTasks() {
+function drawKun() { const ok = st.kun === day(); $('kun').textContent = ok ? kunlik(st.name, day()) : ''; $('kunb').hidden = ok; }
+$('kunb').onclick = () => { st.kun = day(); add('', 3); save(); drawKun(); buzz('heavy'); play.reveal(); toast(st.name ? '+3 ball. Ertaga yangisi chiqadi!' : 'Ertaga yangisi chiqadi!'); };
+function drawTasks() { drawKun();
   const n = streak(), ok = st.days.includes(day()), w = n ? (n - 1) % 7 + 1 : 0; $('task').textContent = VAZIFA[Math.floor(Date.parse(day()) / 864e5) % VAZIFA.length]; $('streak').textContent = n + ' kun';
   $('week').innerHTML = Array.from({ length: 7 }, (_, i) => `<i class="${i < w ? 'y' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="${i < w ? '#fff' : '#7f93c4'}" stroke-width="3" stroke-linecap="round">${i < w ? '<path d="M5 13l5 5L19 7"/>' : '<circle cx="12" cy="12" r="2"/>'}</svg></i>`).join('');
   $('done').disabled = ok; $('done').textContent = ok ? 'Bugun bajarildi!' : 'Vazifani bajardim'; $('bc').textContent = st.best.catch ? `Rekord: ${st.best.catch}` : '30 soniya'; $('bg').textContent = st.best.guess ? `Rekord: ${st.best.guess}` : '5 ta belgi';
@@ -159,7 +169,7 @@ $('ggo').onclick = async () => {
     $('opts').innerHTML = mix([s, ...mix(SYMBOLS.filter(x => x !== s)).slice(0, 2)]).map(x => `<button type="button" class="gold" data-o="${x.id}">${x.nom}</button>`).join('');
     const pick = await new Promise(r => { $('opts').onclick = e => { const b = e.target.closest('[data-o]'); if (b) r(b); }; const w = setInterval(() => { if (id !== run) { clearInterval(w); r(null); } }, 200); });
     $('opts').onclick = null; if (id !== run) return; const ok = pick.dataset.o === s.id, p = ok ? Math.max(2, Math.round(10 - (performance.now() - t0) / 1000)) : 0; ball += p; $('gs').textContent = 'Ball: ' + ball;
-    $('opts').querySelectorAll('button').forEach(b => b.classList.add(b.dataset.o === s.id ? 'ok' : 'bad')); buzz(ok ? 'heavy' : 'light'); toast(ok ? `To‘g‘ri! +${p}` : `Bu ${s.nom} edi`);
+    $('opts').querySelectorAll('button').forEach(b => b.classList.add(b.dataset.o === s.id ? 'ok' : 'bad')); buzz(ok ? 'heavy' : 'light'); ok ? play.pop(true) : play.wrong(); toast(ok ? `To‘g‘ri! +${p}` : `Bu ${s.nom} edi`);
     S.gatherTo(1, .5); S.goldTo = 1; await wait(1500); if (id !== run) return; S.scatter(.5); await wait(600); if (id !== run) return;
   }
   $('opts').innerHTML = ''; record('guess'); $('gi').textContent = 'O‘yin tugadi!'; $('ggo').hidden = false; $('ggo').textContent = 'Yana o‘ynash';
@@ -175,6 +185,22 @@ function drawRank() {
 }
 $('chan').href = CONFIG.kanal; $('chan').onclick = e => { if (tg) { e.preventDefault(); tg.openTelegramLink(CONFIG.kanal); } };
 
+// ---- ovoz ----
+function drawSnd() { mute(st.jim); $('snd').setAttribute('aria-label', st.jim ? 'Ovozni yoqish' : 'Ovozni o‘chirish'); $('snd').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${st.jim ? '<path d="M17 9.500l5 5M22 9.500l-5 5"/>' : '<path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>'}</svg>`; }
+$('snd').onclick = () => { st.jim = !st.jim; save(); drawSnd(); unlock(); play.tap(); }; drawSnd();
+for (const k of ['pointerup', 'keydown', 'click']) document.addEventListener(k, unlock, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => mute(st.jim || document.hidden));
+
+// ---- Yangi yil sanog'i ----
+const YIL = new Date(2027, 0, 1).getTime(), kalm = matchMedia('(prefers-reduced-motion:reduce)').matches; let otish = 0;
+function sanoq() {
+  const now = Date.now(), d = Math.ceil((YIL - now) / 1000), two = n => String(n).padStart(2, '0'), e = $('count');
+  if (d > 0) e.textContent = `2027-yilgacha ${Math.floor(d / 86400)} kun ${two(Math.floor(d / 3600) % 24)}:${two(Math.floor(d / 60) % 60)}:${two(d % 60)}`;
+  else if (d > -7 * 86400) { e.textContent = 'Yangi 2027-yil muborak!'; if (S && screen === 'home' && !document.hidden && !kalm && now - otish > 1800) { otish = now; S.fire(); play.boom(); } }
+  else e.hidden = true;
+}
+$('count').onclick = async () => { for (let i = 0; i < 3; i++) { S?.fire(); play.boom(); await wait(420); } }; sanoq(); setInterval(sanoq, 1000);
+
 // ---- Telegram Mini App ----
 async function telegram() {
   if (!/tgWebApp/.test(location.hash) && !window.TelegramWebviewProxy) return;
@@ -182,9 +208,11 @@ async function telegram() {
   const w = window.Telegram?.WebApp; if (!w?.initData && !w?.platform) return; tg = w; const t = f => { try { f(); } catch { } };
   t(() => tg.ready()); t(() => tg.expand()); t(() => tg.disableVerticalSwipes()); t(() => tg.setHeaderColor('#0a1c44')); t(() => tg.setBackgroundColor('#06122e')); t(() => tg.BackButton.onClick(goBack));
   const fit = () => app.style.setProperty('--vh', tg.viewportStableHeight ? tg.viewportStableHeight + 'px' : '100dvh'); fit(); t(() => tg.onEvent('viewportChanged', fit));
+  chaqiruv(tg.initDataUnsafe?.start_param);
   const u = tg.initDataUnsafe?.user?.first_name; if (u && !$('ism').value) $('ism').value = u.slice(0, 22);
   t(() => { if (tg.isVersionAtLeast('6.9')) tg.CloudStorage.getItem(KEY, (er, v) => { if (er || !v) return; try { const c = JSON.parse(v); st.got = { ...c.got, ...st.got }; st.days = [...new Set([...c.days, ...st.days])].sort(); for (const k in c.best) st.best[k] = Math.max(c.best[k], st.best[k] || 0); save(); if (screen === 'belgi') drawGrid(); if (screen === 'tasks') drawTasks(); } catch { } }); });
 }
+chaqiruv(new URLSearchParams(location.search).get('d')); if (window.claude) $('dl').hidden = true;
 go('home'); telegram();
 try { const m = await import('./scene.js'); S = new m.Scene($('c')); if (THREED.includes(screen)) S.jump(screen); window.piyola = { S, go, st }; }
 catch (e) { console.error(e); S = null; }

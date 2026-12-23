@@ -20,7 +20,9 @@
 
   <section class="scr home" data-n="home">
     <div class="arch" id="arch"></div>
-    <header><h1>Piyola 2027</h1><p>Taqdiringizni choy barglaridan biling!</p></header>
+    <header><h1>Piyola 2027</h1><p>Taqdiringizni choy barglaridan biling!</p><button type="button" class="count" id="count"></button></header>
+    <button type="button" class="snd" id="snd"></button>
+    <p class="call" id="call" hidden></p>
     <form id="f" autocomplete="off">
       <label for="ism">Ismingizni kiriting:</label>
       <input id="ism" maxlength="22" placeholder="Masalan, Azizbek" enterkeyhint="go">
@@ -58,6 +60,7 @@
 
   <section class="scr flat" data-n="tasks"><div class="orn"></div>
     <h2>Kunlik piyola</h2>
+    <div class="card day"><h3>Bugungi bashorat</h3><p id="kun"></p><button class="gold" id="kunb" type="button">Bugungi choyni ochish</button></div>
     <div class="card"><h3>Bugungi vazifa</h3><p id="task"></p></div>
     <p class="streak">Ketma-ket kunlar: <b id="streak">0</b></p><div class="week" id="week"></div>
     <button class="gold" id="done" type="button">Vazifani bajardim</button>

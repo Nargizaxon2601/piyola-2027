@@ -85,5 +85,12 @@ nav{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:repeat(5
 nav button{background:none;color:#b9c6e2;font-size:13px;display:grid;justify-items:center;align-content:center;gap:3px}nav svg{width:25px;height:25px;fill:currentColor}nav [aria-current]{color:#ffd45e;font-weight:600}
 .modal{position:absolute;inset:0;z-index:9;background:#040a1ce8;display:grid;place-items:center;padding:16px;overflow:auto}.modal[hidden]{display:none}.modal div{display:grid;gap:8px;justify-items:center;text-align:center}.modal img{max-width:100%;max-height:62vh;border-radius:12px}.modal p{margin:0}
 .toast{position:absolute;left:50%;top:12px;transform:translate(-50%,-20px);padding:11px 18px;border-radius:12px;background:#fff3d3;color:var(--ink);font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:10;width:max-content;max-width:88%;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
-@media(max-height:640px){.home header{top:58px}.home form{gap:5px;bottom:80px}.top{padding-top:48px}.top h2{font-size:28px}}
+.count{display:inline-block;margin-top:10px;min-height:44px;padding:8px 18px;border-radius:22px;background:#081737cc;box-shadow:inset 0 0 0 2px #c9993f;color:#ffe3a0;font-weight:600;font-variant-numeric:tabular-nums}
+.snd{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#081737cc;box-shadow:inset 0 0 0 2px #c9993f;display:grid;place-items:center;color:#ffe3a0}.snd svg{width:22px}
+.call{position:absolute;inset:auto 24px 266px;margin:0;padding:10px 14px;border-radius:12px;background:linear-gradient(#fff3d3,#f1d8a6);color:var(--ink);font-weight:600;text-align:center;box-shadow:inset 0 0 0 2px #c08d35,0 6px 18px #0008;overflow-wrap:anywhere}
+.call:not([hidden])~form label{display:none}
+.day .gold{margin-top:12px}.day p:empty{display:none}
+.vs{margin:0 0 14px;padding:12px;border-radius:12px;background:#3c2180;color:#fff;font-weight:600;overflow-wrap:anywhere}
+
+@media(max-height:640px){.count{margin-top:4px}.arch svg>g,.home header p{display:none}.home header{top:62px}.home form{gap:5px;bottom:80px}.top{padding-top:48px}.top h2{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
