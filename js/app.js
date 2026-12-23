@@ -253,4 +253,13 @@ chaqiruv(new URLSearchParams(location.search).get('d')); if (window.claude) $('d
 go('home'); drawIsh(); telegram();
 try { const m = await import('./scene.js'); S = new m.Scene($('c')); if (THREED.includes(screen)) S.jump(screen); window.piyola = { S, go, st }; }
 catch (e) { console.error(e); S = null; }
+// Telegram eski nusxani ushlab qolsa, yangi versiyaga o'zi o'tadi
+async function yangila() {
+  if (window.claude || !['home', 'belgi', 'rank'].includes(screen) || $('ism') === document.activeElement) return;
+  try {
+    const { v } = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json(), u = new URL(location.href);
+    if (v > window.VERSIYA && u.searchParams.get('v') !== String(v)) { u.searchParams.set('v', v); location.replace(u.href); }
+  } catch { }
+}
+yangila(); document.addEventListener('visibilitychange', () => { if (!document.hidden) yangila(); });
 document.addEventListener('visibilitychange', () => { if (!S) return; document.hidden ? S.stop() : THREED.includes(screen) && S.start(); });

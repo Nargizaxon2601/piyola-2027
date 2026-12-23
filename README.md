@@ -27,4 +27,6 @@ Server kerak emas. Ismlar serverga yuborilmaydi: brauzerda (Telegram'da esa Tele
 
 **Bot tokenini bu repoga yozmang.**
 
+Yangilaganda `index.html` dagi hamma `v=` va `VERSIYA` hamda `version.json` dagi sonni oshiring, shunda Telegram yangi versiyani ochadi.
+
 Lokal ishga tushirish: `python -m http.server` va `http://localhost:8000`.
